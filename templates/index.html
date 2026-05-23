@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html>
+<head>
+
+    <meta charset="UTF-8">
+
+    <title>SenderScore Extractor</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+
+</head>
+<body>
+
+<div class="container">
+
+    <h1>SenderScore Domain Extractor</h1>
+
+    <input
+        type="text"
+        id="url"
+        placeholder="Paste SenderScore URL"
+    >
+
+    <button onclick="extractDomains()">
+        Extract Domains
+    </button>
+
+    <div id="loading"></div>
+
+    <textarea id="result"></textarea>
+
+</div>
+
+<script>
+
+async function extractDomains() {
+
+    const url = document.getElementById('url').value;
+
+    if (!url) {
+        alert('Please enter URL');
+        return;
+    }
+
+    document.getElementById('loading').innerHTML =
+        'Extracting domains...';
+
+    const formData = new FormData();
+
+    formData.append('url', url);
+
+    try {
+
+        const response = await fetch('/extract', {
+            method: 'POST',
+            body: formData
+        });
+
+        const data = await response.json();
+
+        if (data.success) {
+
+            document.getElementById('result').value =
+                data.domains.join('\n');
+
+            document.getElementById('loading').innerHTML =
+                `Found ${data.count} domains`;
+
+        } else {
+
+            document.getElementById('loading').innerHTML =
+                data.message;
+        }
+
+    } catch(err) {
+
+        document.getElementById('loading').innerHTML = err;
+    }
+}
+
+</script>
+
+</body>
+</html>
